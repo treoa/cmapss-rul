@@ -1,0 +1,146 @@
+[
+ {
+  "window": 50,
+  "max_depth": 4,
+  "lr": 0.03,
+  "n_trees": 233,
+  "val_rmse": 16.054,
+  "secs": 2
+ },
+ {
+  "window": 50,
+  "max_depth": 6,
+  "lr": 0.03,
+  "n_trees": 159,
+  "val_rmse": 16.129,
+  "secs": 3
+ },
+ {
+  "window": 50,
+  "max_depth": 4,
+  "lr": 0.1,
+  "n_trees": 63,
+  "val_rmse": 16.168,
+  "secs": 1
+ },
+ {
+  "window": 50,
+  "max_depth": 6,
+  "lr": 0.1,
+  "n_trees": 41,
+  "val_rmse": 16.389,
+  "secs": 1
+ },
+ {
+  "window": 50,
+  "max_depth": 8,
+  "lr": 0.03,
+  "n_trees": 188,
+  "val_rmse": 16.498,
+  "secs": 8
+ },
+ {
+  "window": 50,
+  "max_depth": 8,
+  "lr": 0.1,
+  "n_trees": 54,
+  "val_rmse": 16.505,
+  "secs": 4
+ },
+ {
+  "window": 40,
+  "max_depth": 4,
+  "lr": 0.03,
+  "n_trees": 253,
+  "val_rmse": 16.873,
+  "secs": 2
+ },
+ {
+  "window": 40,
+  "max_depth": 4,
+  "lr": 0.1,
+  "n_trees": 80,
+  "val_rmse": 16.946,
+  "secs": 1
+ },
+ {
+  "window": 40,
+  "max_depth": 6,
+  "lr": 0.03,
+  "n_trees": 162,
+  "val_rmse": 17.003,
+  "secs": 3
+ },
+ {
+  "window": 40,
+  "max_depth": 8,
+  "lr": 0.1,
+  "n_trees": 83,
+  "val_rmse": 17.212,
+  "secs": 4
+ },
+ {
+  "window": 40,
+  "max_depth": 8,
+  "lr": 0.03,
+  "n_trees": 165,
+  "val_rmse": 17.235,
+  "secs": 7
+ },
+ {
+  "window": 40,
+  "max_depth": 6,
+  "lr": 0.1,
+  "n_trees": 51,
+  "val_rmse": 17.24,
+  "secs": 1
+ },
+ {
+  "window": 30,
+  "max_depth": 4,
+  "lr": 0.03,
+  "n_trees": 269,
+  "val_rmse": 18.085,
+  "secs": 2
+ },
+ {
+  "window": 30,
+  "max_depth": 4,
+  "lr": 0.1,
+  "n_trees": 93,
+  "val_rmse": 18.13,
+  "secs": 1
+ },
+ {
+  "window": 30,
+  "max_depth": 6,
+  "lr": 0.1,
+  "n_trees": 43,
+  "val_rmse": 18.265,
+  "secs": 1
+ },
+ {
+  "window": 30,
+  "max_depth": 6,
+  "lr": 0.03,
+  "n_trees": 166,
+  "val_rmse": 18.266,
+  "secs": 3
+ },
+ {
+  "window": 30,
+  "max_depth": 8,
+  "lr": 0.1,
+  "n_trees": 65,
+  "val_rmse": 18.592,
+  "secs": 4
+ },
+ {
+  "window": 30,
+  "max_depth": 8,
+  "lr": 0.03,
+  "n_trees": 131,
+  "val_rmse": 18.678,
+  "secs": 7
+ }
+]

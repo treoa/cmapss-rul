@@ -1,0 +1,56 @@
+[
+ {
+  "dataset": "FD001",
+  "model": "XGBoost",
+  "test engines": 100,
+  "largest difference, cycles": 0.06423188427734772,
+  "mean difference, cycles": 0.0006425410583495505,
+  "RMSE in Python": 12.30499509120447,
+  "RMSE in C": 12.303124164740582
+ },
+ {
+  "dataset": "FD001",
+  "model": "LSTM",
+  "test engines": 100,
+  "largest difference, cycles": 5.313623046276916e-05,
+  "mean difference, cycles": 1.375440765358782e-05,
+  "RMSE in Python": 13.098598372941968,
+  "RMSE in C": 13.098597865026584
+ },
+ {
+  "dataset": "FD001",
+  "model": "Transformer",
+  "test engines": 100,
+  "largest difference, cycles": 4.62382812429496e-05,
+  "mean difference, cycles": 1.1008353729753395e-05,
+  "RMSE in Python": 13.506981736080968,
+  "RMSE in C": 13.506982363613032
+ },
+ {
+  "dataset": "FD004",
+  "model": "XGBoost",
+  "test engines": 248,
+  "largest difference, cycles": 4.956054624472017e-07,
+  "mean difference, cycles": 2.505505468581286e-07,
+  "RMSE in Python": 14.967656255515006,
+  "RMSE in C": 14.967656259244759
+ },
+ {
+  "dataset": "FD004",
+  "model": "LSTM",
+  "test engines": 248,
+  "largest difference, cycles": 6.096337889971437e-05,
+  "mean difference, cycles": 1.320067996398829e-05,
+  "RMSE in Python": 13.700480477269636,
+  "RMSE in C": 13.700478872939112
+ },
+ {
+  "dataset": "FD004",
+  "model": "Transformer",
+  "test engines": 248,
+  "largest difference, cycles": 6.148291015506402e-05,
+  "mean difference, cycles": 1.2145714667397986e-05,
+  "RMSE in Python": 13.083446988879853,
+  "RMSE in C": 13.083447133244997
+ }
+]

@@ -1,0 +1,19 @@
+dataset,model,seed,RMSE,MAE,NASA,reference_RMSE,difference,reference
+FD001,XGBoost,42,12.3050,9.0892,252.2178,12.3000,0.0050,"notebook output, seed 42"
+FD001,LSTM,42,13.0986,9.3095,340.3142,,,
+FD001,LSTM,43,13.5606,9.1518,390.1839,,,
+FD001,LSTM,44,13.0365,9.5450,307.2858,,,
+FD001,LSTM,mean,13.2319,9.3355,345.9280,13.2319,0.0000,"results_presentation2.json, mean of 3 seeds"
+FD001,Transformer,42,13.5070,9.5448,348.0301,,,
+FD001,Transformer,43,13.5723,9.5346,303.6239,,,
+FD001,Transformer,44,13.6079,9.8752,366.5905,,,
+FD001,Transformer,mean,13.5624,9.6515,339.4148,13.5624,0.0000,"results_presentation2.json, mean of 3 seeds"
+FD004,XGBoost,42,14.9677,10.4999,1093.5856,14.9700,-0.0023,"notebook output, seed 42"
+FD004,LSTM,42,13.7005,10.0894,782.2069,,,
+FD004,LSTM,43,13.5326,9.5855,978.5595,,,
+FD004,LSTM,44,13.9728,10.2396,872.4940,,,
+FD004,LSTM,mean,13.7353,9.9715,877.7535,13.7353,0.0000,"results_presentation2.json, mean of 3 seeds"
+FD004,Transformer,42,13.0834,8.5463,1058.1867,,,
+FD004,Transformer,43,13.4011,8.1825,1088.4834,,,
+FD004,Transformer,44,13.2060,8.8328,988.3773,,,
+FD004,Transformer,mean,13.2302,8.5205,1045.0158,13.2302,0.0000,"results_presentation2.json, mean of 3 seeds"

@@ -1,0 +1,80 @@
+{
+ "FD001": {
+  "window": 40,
+  "sensors": 14,
+  "test_engines": 100,
+  "XGBoost": {
+   "trees": 542,
+   "internal_nodes": 16102,
+   "leaves": 16644,
+   "model_bytes": 215838,
+   "python_test_RMSE": 12.30499509120447,
+   "ops_per_prediction": 5509.54
+  },
+  "LSTM": {
+   "hidden": 128,
+   "weights": 204929,
+   "model_bytes": 819716,
+   "python_test_RMSE": 13.098598372941968,
+   "ops_per_prediction": 8202368.0
+  },
+  "Transformer": {
+   "width": 32,
+   "weights": 27265,
+   "model_bytes": 109060,
+   "python_test_RMSE": 13.506981736080968,
+   "ops_per_prediction": 1218592.0
+  },
+  "board_engines": [
+   1,
+   12,
+   23,
+   34,
+   45,
+   56,
+   67,
+   78,
+   89,
+   100
+  ]
+ },
+ "FD004": {
+  "window": 50,
+  "sensors": 15,
+  "test_engines": 248,
+  "XGBoost": {
+   "trees": 233,
+   "internal_nodes": 3459,
+   "leaves": 3692,
+   "model_bytes": 47771,
+   "python_test_RMSE": 14.967656255515006,
+   "ops_per_prediction": 4681.979838709677
+  },
+  "LSTM": {
+   "hidden": 128,
+   "weights": 205441,
+   "model_bytes": 821764,
+   "python_test_RMSE": 13.700480477269636,
+   "ops_per_prediction": 10278528.0
+  },
+  "Transformer": {
+   "width": 64,
+   "weights": 104385,
+   "model_bytes": 417540,
+   "python_test_RMSE": 13.083446988879853,
+   "ops_per_prediction": 5623264.0
+  },
+  "board_engines": [
+   1,
+   28,
+   56,
+   83,
+   111,
+   138,
+   166,
+   193,
+   221,
+   248
+  ]
+ }
+}

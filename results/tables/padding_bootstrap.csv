@@ -1,0 +1,5 @@
+dataset,model,baseline_variant,gain,low,high,p_better,p_margin
+FD001,LSTM,augmented_recorded_only,-1.4483,-10.8560,7.9660,0.3776,0.0001
+FD001,Transformer,augmented_recorded_only,-4.2875,-16.1495,7.2310,0.2220,0.0003
+FD004,LSTM,augmented_recorded_only,4.5065,-2.7940,11.3920,0.8877,0.0019
+FD004,Transformer,augmented_recorded_only,7.4265,0.1003,15.0667,0.9760,0.0258

@@ -1,0 +1,98 @@
+{
+ "board": {
+  "FD001": {
+   "chip": "RP2040",
+   "f_cpu_hz": 200000000,
+   "flash_image_bytes": 1252076,
+   "free_heap_bytes": 217256,
+   "dataset": "FD001",
+   "window": 40,
+   "sensors": 14,
+   "engines": 10
+  },
+  "FD004": {
+   "chip": "RP2040",
+   "f_cpu_hz": 200000000,
+   "flash_image_bytes": 1402180,
+   "free_heap_bytes": 170488,
+   "dataset": "FD004",
+   "window": 50,
+   "sensors": 15,
+   "engines": 10
+  }
+ },
+ "results": [
+  {
+   "dataset": "FD001",
+   "model": "XGBoost",
+   "time per prediction, ms": 5.871899999999999,
+   "fastest, ms": 5.8605,
+   "slowest, ms": 5.8889,
+   "operations (counted)": 5509.54,
+   "ns per operation": 1065.769556079092,
+   "model KB": 210.779296875,
+   "largest difference to Python, cycles": 0.06423,
+   "engines": 10
+  },
+  {
+   "dataset": "FD001",
+   "model": "LSTM",
+   "time per prediction, ms": 9108.754,
+   "fastest, ms": 9101.174,
+   "slowest, ms": 9121.289,
+   "operations (counted)": 8202368.0,
+   "ns per operation": 1110.5029669480814,
+   "model KB": 800.50390625,
+   "largest difference to Python, cycles": 4e-05,
+   "engines": 10
+  },
+  {
+   "dataset": "FD001",
+   "model": "Transformer",
+   "time per prediction, ms": 1235.6668,
+   "fastest, ms": 1234.811,
+   "slowest, ms": 1236.094,
+   "operations (counted)": 1218592.0,
+   "ns per operation": 1014.0119088259237,
+   "model KB": 106.50390625,
+   "largest difference to Python, cycles": 2e-05,
+   "engines": 10
+  },
+  {
+   "dataset": "FD004",
+   "model": "XGBoost",
+   "time per prediction, ms": 3.7629,
+   "fastest, ms": 3.7338,
+   "slowest, ms": 3.7956,
+   "operations (counted)": 4681.979838709677,
+   "ns per operation": 803.6984629641273,
+   "model KB": 46.6513671875,
+   "largest difference to Python, cycles": 0.0,
+   "engines": 10
+  },
+  {
+   "dataset": "FD004",
+   "model": "LSTM",
+   "time per prediction, ms": 11420.533,
+   "fastest, ms": 11412.527,
+   "slowest, ms": 11431.694,
+   "operations (counted)": 10278528.0,
+   "ns per operation": 1111.105889870612,
+   "model KB": 802.50390625,
+   "largest difference to Python, cycles": 4e-05,
+   "engines": 10
+  },
+  {
+   "dataset": "FD004",
+   "model": "Transformer",
+   "time per prediction, ms": 5962.372,
+   "fastest, ms": 5960.221,
+   "slowest, ms": 5964.538,
+   "operations (counted)": 5623264.0,
+   "ns per operation": 1060.3044779686672,
+   "model KB": 407.75390625,
+   "largest difference to Python, cycles": 5e-05,
+   "engines": 10
+  }
+ ]
+}

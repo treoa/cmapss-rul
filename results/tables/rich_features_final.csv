@@ -1,0 +1,5 @@
+dataset,model,window,n_fit_engines,seeds,rmse_mean,rmse_std,mae_mean,nasa_mean,val_rmse,train_rmse,gain_vs_xgboost_pct
+FD001,XGBoost,50,80,3,13.6541,0.0307,9.8356,321.8368,11.0708,1.9559,0.0000
+FD002,XGBoost,50,208,3,13.9568,0.0525,10.1182,843.0219,13.1803,10.6232,0.0000
+FD003,XGBoost,50,80,3,12.7869,0.1259,9.0520,288.4804,10.4585,3.5675,0.0000
+FD004,XGBoost,50,199,3,14.7600,0.0231,10.4982,1017.0082,15.7412,9.5717,0.0000

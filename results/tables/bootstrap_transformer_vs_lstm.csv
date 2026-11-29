@@ -1,0 +1,5 @@
+study,dataset,model,baseline,engines,n_engines,gain,low,high,p_better,p_margin
+transformer_vs_lstm,FD001,Transformer,LSTM,all,100,-2.7987,-13.1863,6.0764,0.2691,0.0000
+transformer_vs_lstm,FD001,Transformer,LSTM,full_window,96,-2.4978,-12.4155,6.3425,0.2937,0.0000
+transformer_vs_lstm,FD004,Transformer,LSTM,all,248,3.0578,-3.7563,10.5899,0.7960,0.0017
+transformer_vs_lstm,FD004,Transformer,LSTM,full_window,228,3.2292,-3.6931,10.8457,0.8111,0.0020

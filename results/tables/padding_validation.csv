@@ -1,0 +1,13 @@
+dataset,model,variant,val_rmse,truncated_rmse,truncated_windows,chosen
+FD001,XGBoost,unchanged,10.7874,16.1059,400,False
+FD001,XGBoost,recorded_only,10.7874,14.0416,400,False
+FD001,XGBoost,augmented,10.9170,10.3982,400,False
+FD001,XGBoost,augmented_recorded_only,10.9268,9.8458,400,True
+FD001,LSTM,unchanged,10.6517,7.5776,400,False
+FD001,Transformer,unchanged,11.2211,9.4554,400,False
+FD004,XGBoost,unchanged,16.0848,21.6230,1500,False
+FD004,XGBoost,recorded_only,16.0848,17.1589,1500,False
+FD004,XGBoost,augmented,16.3731,11.4655,1500,False
+FD004,XGBoost,augmented_recorded_only,16.3658,10.4961,1500,True
+FD004,LSTM,unchanged,15.9099,16.5423,1500,False
+FD004,Transformer,unchanged,15.5416,15.6529,1500,False

@@ -1,0 +1,196 @@
+{
+ "FD001": {
+  "n_val": 20,
+  "life_min": 128,
+  "life_mean": 206.31,
+  "life_max": 362,
+  "S_fixed": 128,
+  "S_fit_only": 128,
+  "val_life_mean": 203.5,
+  "val_life_min": 135,
+  "fixed": {
+   "life_used": 0.6564192204944129,
+   "flights_wasted": 75.5,
+   "failures": 0
+  },
+  "fixed_fit_only": {
+   "life_used": 0.6564192204944129,
+   "failures": 0
+  },
+  "XGBoost": {
+   "20": {
+    "life_used": 0.9073532613986455,
+    "flights_wasted": 18.25,
+    "failures": 0,
+    "min_left": 6
+   },
+   "25": {
+    "life_used": 0.881029470656687,
+    "flights_wasted": 23.6,
+    "failures": 0,
+    "min_left": 8
+   },
+   "30": {
+    "life_used": 0.8498189930353922,
+    "flights_wasted": 30.25,
+    "failures": 0,
+    "min_left": 19
+   },
+   "40": {
+    "life_used": 0.7960383447132942,
+    "flights_wasted": 41.0,
+    "failures": 0,
+    "min_left": 30
+   }
+  },
+  "LSTM": {
+   "20": {
+    "life_used": 0.9077538892782508,
+    "flights_wasted": 18.3,
+    "failures": 0,
+    "min_left": 11
+   },
+   "25": {
+    "life_used": 0.8873815880387964,
+    "flights_wasted": 22.4,
+    "failures": 0,
+    "min_left": 14
+   },
+   "30": {
+    "life_used": 0.8606604819206316,
+    "flights_wasted": 28.05,
+    "failures": 0,
+    "min_left": 19
+   },
+   "40": {
+    "life_used": 0.8058042180098927,
+    "flights_wasted": 39.2,
+    "failures": 0,
+    "min_left": 24
+   }
+  },
+  "Transformer": {
+   "20": {
+    "life_used": 0.9000841491307365,
+    "flights_wasted": 19.85,
+    "failures": 0,
+    "min_left": 13
+   },
+   "25": {
+    "life_used": 0.8767639883598145,
+    "flights_wasted": 24.45,
+    "failures": 0,
+    "min_left": 16
+   },
+   "30": {
+    "life_used": 0.8518824360429509,
+    "flights_wasted": 29.75,
+    "failures": 0,
+    "min_left": 22
+   },
+   "40": {
+    "life_used": 0.8025794563393566,
+    "flights_wasted": 39.5,
+    "failures": 0,
+    "min_left": 28
+   }
+  }
+ },
+ "FD004": {
+  "n_val": 50,
+  "life_min": 128,
+  "life_mean": 245.97991967871485,
+  "life_max": 543,
+  "S_fixed": 128,
+  "S_fit_only": 128,
+  "val_life_mean": 239.1,
+  "val_life_min": 131,
+  "fixed": {
+   "life_used": 0.5875073144096311,
+   "flights_wasted": 111.1,
+   "failures": 0
+  },
+  "fixed_fit_only": {
+   "life_used": 0.5875073144096311,
+   "failures": 0
+  },
+  "XGBoost": {
+   "20": {
+    "life_used": 0.9122702825057191,
+    "flights_wasted": 19.92,
+    "failures": 1,
+    "min_left": 0
+   },
+   "25": {
+    "life_used": 0.8866747131126196,
+    "flights_wasted": 26.04,
+    "failures": 0,
+    "min_left": 3
+   },
+   "30": {
+    "life_used": 0.8667550946741153,
+    "flights_wasted": 30.52,
+    "failures": 0,
+    "min_left": 11
+   },
+   "40": {
+    "life_used": 0.8263333666016441,
+    "flights_wasted": 40.22,
+    "failures": 0,
+    "min_left": 17
+   }
+  },
+  "LSTM": {
+   "20": {
+    "life_used": 0.9017994376846478,
+    "flights_wasted": 22.26,
+    "failures": 0,
+    "min_left": 11
+   },
+   "25": {
+    "life_used": 0.8844227398277253,
+    "flights_wasted": 26.3,
+    "failures": 0,
+    "min_left": 14
+   },
+   "30": {
+    "life_used": 0.8649136140985457,
+    "flights_wasted": 30.9,
+    "failures": 0,
+    "min_left": 19
+   },
+   "40": {
+    "life_used": 0.8194863642611506,
+    "flights_wasted": 41.4,
+    "failures": 0,
+    "min_left": 24
+   }
+  },
+  "Transformer": {
+   "20": {
+    "life_used": 0.9030398937150771,
+    "flights_wasted": 22.14,
+    "failures": 0,
+    "min_left": 7
+   },
+   "25": {
+    "life_used": 0.8858115940221717,
+    "flights_wasted": 26.22,
+    "failures": 0,
+    "min_left": 11
+   },
+   "30": {
+    "life_used": 0.8682222342033538,
+    "flights_wasted": 30.22,
+    "failures": 0,
+    "min_left": 15
+   },
+   "40": {
+    "life_used": 0.8280341389507384,
+    "flights_wasted": 39.98,
+    "failures": 0,
+    "min_left": 26
+   }
+  }
+ }
+}

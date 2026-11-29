@@ -1,0 +1,8 @@
+{
+ "model_fits": 1255,
+ "network_fits": 591,
+ "core_hours": 157.8,
+ "versions": [
+  "torch 2.15.0+cpu, xgboost 3.4.1, python 3.12.13"
+ ]
+}

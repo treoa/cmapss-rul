@@ -1,0 +1,9 @@
+dataset,model,variant,engines_short,rmse_all,rmse_short,rmse_full_window
+FD001,XGBoost,unchanged,4,12.4192,9.5506,12.5234
+FD001,XGBoost,augmented_recorded_only,4,13.0165,9.1097,13.1539
+FD001,LSTM,unchanged,4,13.2050,7.8403,13.3818
+FD001,Transformer,unchanged,4,13.5746,9.5629,13.7161
+FD004,XGBoost,unchanged,20,15.0631,22.9685,14.1587
+FD004,XGBoost,augmented_recorded_only,20,14.2841,8.5468,14.6807
+FD004,LSTM,unchanged,20,13.6403,8.0743,14.0139
+FD004,Transformer,unchanged,20,13.2233,8.2936,13.5613

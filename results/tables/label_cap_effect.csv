@@ -1,0 +1,7 @@
+dataset,model,rmse_capped_labels,rmse_uncapped_labels,engines_above_cap
+FD001,XGBoost,12.4192,13.4894,11
+FD001,LSTM,13.2050,14.3744,11
+FD001,Transformer,13.5746,14.7433,11
+FD004,XGBoost,15.0631,28.2329,67
+FD004,LSTM,13.6403,26.5440,67
+FD004,Transformer,13.2233,24.7860,67
