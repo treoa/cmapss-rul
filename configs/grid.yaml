@@ -1,0 +1,41 @@
+# Search spaces. Every combination is trained (full grid).
+
+# The searches reported at Presentation 2. FD001 XGBoost and LSTM come from the earlier
+# FD001 study; the others were fixed in the pre-declaration of 14 November 2026.
+presentation:
+  FD001:
+    XGBoost:
+      window: [20, 30, 40]
+      max_depth: [3, 4, 5, 6, 8]
+      learning_rate: [0.03, 0.05, 0.1]
+    LSTM:
+      window: [20, 30, 40]
+      hidden: [32, 64, 128]
+      dropout: [0.1, 0.3]
+    Transformer:
+      window: [30, 40]
+      width: [32, 64]
+  FD004:
+    XGBoost:
+      window: [30, 40, 50]
+      max_depth: [4, 6, 8]
+      learning_rate: [0.03, 0.1]
+    LSTM:
+      window: [30, 40, 50]
+      hidden: [64, 128]
+    Transformer:
+      window: [30, 40, 50]
+      width: [32, 64]
+
+# One grid for all four subsets (added after Presentation 2).
+uniform:
+  XGBoost:
+    window: [30, 40, 50]
+    max_depth: [4, 6, 8]
+    learning_rate: [0.03, 0.1]
+  LSTM:
+    window: [30, 40, 50]
+    hidden: [64, 128]
+  Transformer:
+    window: [30, 40, 50]
+    width: [32, 64]

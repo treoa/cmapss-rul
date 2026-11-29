@@ -1,0 +1,36 @@
+# Downloaded data and run outputs
+data/raw/
+results/runs/
+results/checkpoints/retrained/
+
+# Headers written by hardware/pico/export.py
+hardware/pico/pico_rul_bench/src/fd00*.h
+hardware/pico/_pc_check/
+
+# Environments, builds and caches
+.venv*/
+venv/
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# LaTeX build files
+report/**/*.aux
+report/**/*.bbl
+report/**/*.bcf
+report/**/*.blg
+report/**/*.fdb_latexmk
+report/**/*.fls
+report/**/*.log
+report/**/*.out
+report/**/*.run.xml
+report/**/*.synctex.gz
+report/**/*.toc
+report/**/*.xdv
+
+.DS_Store

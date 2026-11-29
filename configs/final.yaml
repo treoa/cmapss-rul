@@ -1,0 +1,9 @@
+# Settings chosen on validation engines before the test set was scored (Presentation 2).
+FD001:
+  XGBoost: {window: 40, max_depth: 5, learning_rate: 0.03}
+  LSTM: {window: 40, hidden: 128, dropout: 0.3}
+  Transformer: {window: 40, width: 32}
+FD004:
+  XGBoost: {window: 50, max_depth: 4, learning_rate: 0.03}
+  LSTM: {window: 50, hidden: 128, dropout: 0.3}
+  Transformer: {window: 50, width: 64}

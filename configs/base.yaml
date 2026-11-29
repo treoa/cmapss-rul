@@ -1,0 +1,31 @@
+# Protocol shared by every experiment.
+seeds: [42, 43, 44]
+cv:
+  folds: 5
+  fold_seed: 0
+  stop_fraction: 0.15   # share of the training folds used for early stopping
+# Validation and training RMSE are scored on windows ending at cycle min_end + 1 or later,
+# so that every window length inside one search is judged on the same points.
+min_end:
+  presentation: {FD001: 39, FD004: 49}
+  uniform: 49
+  extended_windows: 69
+defaults:
+  XGBoost:
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 1
+    reg_lambda: 1.0
+  LSTM:
+    layers: 2
+    dropout: 0.3
+    lr: 0.001
+    batch_size: 256
+    weight_decay: 0.0
+  Transformer:
+    layers: 2
+    heads: 4
+    dropout: 0.1
+    lr: 0.001
+    batch_size: 256
+    weight_decay: 0.0

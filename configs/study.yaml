@@ -1,0 +1,48 @@
+# Experiments added after Presentation 2. See results/protocol_addendum.md.
+
+# One factor at a time around the chosen setting; every other value stays as chosen.
+sensitivity:
+  datasets: [FD001, FD004]
+  XGBoost:
+    subsample: [0.6, 1.0]
+    colsample_bytree: [0.6, 1.0]
+    min_child_weight: [5, 20]
+    reg_lambda: [0.1, 10.0]
+  LSTM:
+    layers: [1, 3]
+    dropout: [0.1, 0.5]
+    lr: [0.0003, 0.003]
+    batch_size: [128, 512]
+    weight_decay: [0.0001]
+  Transformer:
+    layers: [1, 3]
+    heads: [2, 8]
+    dropout: [0.0, 0.3]
+    lr: [0.0003, 0.003]
+    batch_size: [128, 512]
+    weight_decay: [0.0001]
+
+# Window lengths past the largest value searched before.
+extended_windows:
+  datasets: [FD001, FD004]
+  windows: [30, 40, 50, 60, 70]
+
+# All four subsets under the uniform grid.
+uniform:
+  datasets: [FD001, FD002, FD003, FD004]
+
+# The six-condition subsets cut to the fit-engine count of FD001 and FD003.
+matched_size:
+  datasets: [FD002, FD004]
+  n_fit: 80
+  draws: [42, 43, 44]
+
+# Global min-max scaling with the operating settings as inputs, re-tuned.
+global_scaling:
+  datasets: [FD002, FD004]
+  # Under this scaling XGBoost is still improving at the usual 3000-tree cap.
+  xgboost_max_trees: 20000
+
+# XGBoost with a richer set of window features.
+rich_features:
+  datasets: [FD001, FD002, FD003, FD004]

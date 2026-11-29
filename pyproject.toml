@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cmapss-rul"
+version = "1.0.0"
+description = "Remaining useful life estimation on NASA C-MAPSS turbofan data with XGBoost, LSTM and Transformer models"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "Nauryzbek Medetov" },
+    { name = "Anuar Suleimenov" },
+    { name = "Zhalgasbek Bolatov" },
+]
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pyyaml",
+    "scikit-learn",
+    "scipy",
+    "torch",
+    "xgboost",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+# Archived coursework code, kept exactly as it produced the stored outputs.
+extend-exclude = ["notebooks", "hardware/pico/edge_lib.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

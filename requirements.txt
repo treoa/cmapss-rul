@@ -1,0 +1,12 @@
+numpy==2.4.4
+pandas==2.3.3
+scikit-learn==1.9.0
+scipy==1.17.0
+# The CPU-only build avoids pulling NVIDIA libraries on Linux; the import name is the same.
+xgboost-cpu==3.4.1; sys_platform == "linux" and platform_machine == "x86_64"
+xgboost==3.4.1; sys_platform != "linux" or platform_machine != "x86_64"
+torch==2.15.0
+pyyaml==6.0.3
+matplotlib==3.10.8
+pytest==9.0.2
+ruff==0.17.6
