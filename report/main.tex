@@ -1,0 +1,260 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+\graphicspath{{figures/}}
+% Primitive \input: the LaTeX one cannot be followed by \midrule or \bottomrule inside a tabular.
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1.tex }
+\makeatother
+
+\begin{document}
+
+\title{Does a Deep Model Pay Off? A Controlled Comparison of XGBoost, LSTM and Transformer for Turbofan Remaining Useful Life Estimation}
+
+\author{\IEEEauthorblockN{Nauryzbek Medetov, Anuar Suleimenov and Zhalgasbek Bolatov}
+\IEEEauthorblockA{CSCI 504 Data Mining and Decision Support\\
+Nazarbayev University, Astana, Kazakhstan}}
+
+\maketitle
+
+\begin{abstract}
+Remaining useful life (RUL) estimates let engines be serviced according to their condition, and deep networks are often expected to estimate it best. We test this on NASA's C-MAPSS (Commercial Modular Aero-Propulsion System Simulation) turbofan data with a rule fixed in advance: a long short-term memory network (LSTM) or a Transformer must cut test error by at least 15\% against XGBoost tuned on the same engine-level split. Neither does. On the single-condition subset FD001, XGBoost is best, with a root mean squared error of 12.42 cycles against 13.23 (LSTM) and 13.56 (Transformer). On FD004, with six conditions and two faults, the Transformer and LSTM lead by 12.2\% and 8.8\%. Window length matters most among the searched settings, and cross-validation agrees with the choices. A post-hoc check traces much of the FD004 lead to 20 test engines shorter than the window: retrained, the Transformer and LSTM lead by 12.2\% and 9.4\% on all engines but only 4.2\% and 1.0\% on the other 228, with intervals that include zero. With global scaling the networks win clearly on six-condition data, mostly because XGBoost deteriorates. On a Raspberry Pi Pico, XGBoost answers in milliseconds and the networks in seconds.
+\end{abstract}
+
+\begin{IEEEkeywords}
+remaining useful life, prognostics, C-MAPSS, gradient boosting, LSTM, Transformer, hyperparameter search
+\end{IEEEkeywords}
+
+\section{Introduction}
+Maintenance on a fixed schedule opens healthy engines early and can miss weak ones. Condition-based maintenance instead asks how long a particular unit can keep running, its remaining useful life (RUL) \cite{lei2018machinery}. Airlines spent USD~103.9~billion on maintenance, repair and overhaul in 2024 \cite{iata2026mcx}.
+
+NASA's C-MAPSS turbofan simulations \cite{saxena2008damage,saxena2008dataset} are the usual test bed. Published scores are hard to compare because studies differ in label cap, scaling, window length and test protocol \cite{ramasso2014benchmarking,pasa2019operating}, and classical baselines are not always tuned \cite{goel2026rul}. Since tree ensembles remain competitive with deep networks on tabular data \cite{grinsztajn2022tree}, the value of a deep model for RUL has to be tested with both sides treated fairly.
+
+We compare gradient-boosted trees (XGBoost) \cite{chen2016xgboost}, an LSTM \cite{hochreiter1997lstm} and a Transformer encoder \cite{vaswani2017attention} under one protocol, with a success rule written down before the final runs: a deep model wins only if its mean test root mean squared error (RMSE) is at least 15\% below that of tuned XGBoost. We ask:
+\begin{itemize}
+\item \textbf{RQ1:} Does either deep model pass this rule, and does the answer change from the simplest subset (FD001) to the hardest (FD004)?
+\item \textbf{RQ2:} Does the Transformer improve on the LSTM?
+\item \textbf{RQ3:} How much of a deep model's advantage depends on how preprocessing handles the operating conditions?
+\item \textbf{RQ4:} Do the answers survive cross-validation, wider searches, equal training size and richer tree features? (Added after our presentation, in response to feedback.)
+\end{itemize}
+We contribute a pre-declared comparison on a shared engine split, the validation error of every grid setting, tests of that comparison's weaknesses, evidence that short test histories explain much of the deep models' lead on multi-condition data, and microcontroller inference costs.
+
+\section{Related Work}
+Recurrent networks were already used in the 2008 prognostics challenge \cite{heimes2008recurrent}, and standardising sensors per cluster of operating settings is an established preprocessing step \cite{ramasso2014benchmarking}. Zheng et al. introduced a stacked LSTM \cite{zheng2017lstm}, Li et al. a convolutional network on min-max scaled windows with the label capped at 125 \cite{li2018dcnn}, and Liu et al. combined feature attention with a bidirectional recurrent unit and convolutions \cite{liu2021agcnn}. The Dual-Aspect Self-Attention Transformer (DAST) attends over sensors and time steps in parallel \cite{zhang2022dast}. Pasa et al. traced much of their gain on the multi-condition subsets to condition-specific standardisation \cite{pasa2019operating}, which motivates RQ3. In their experiments the label cap alone changes RMSE severalfold, so published numbers serve as context only.
+
+\section{Methodology}
+The study follows the Cross-Industry Standard Process for Data Mining (CRISP-DM) \cite{wirth2000crisp}: the business goal of servicing engines by condition becomes a regression task, followed by data understanding, preparation, modelling, evaluation and a deployment check.
+
+\subsection{Data}
+Each row of C-MAPSS is one flight (cycle) of one simulated engine with 3 operating settings and 21 sensors. Training engines run to failure. Test engines stop earlier, and the task is to predict the RUL at their last recorded cycle. Table~\ref{tab:data} lists the four subsets. The pre-declared study uses FD001, with one flight condition and one fault (high-pressure compressor), and FD004, with six conditions and an added fan fault \cite{saxena2008dataset,ramasso2014benchmarking}. The data have no missing values.
+
+\begin{table}[t]
+\caption{C-MAPSS subsets. Cond.: operating conditions; Rows, Life: training rows and engine lifetimes; Hist.: cycles per test engine; Inputs: sensors kept.}
+\label{tab:data}
+\centering
+\setlength{\tabcolsep}{2.8pt}
+\footnotesize
+\begin{tabular}{@{}lccccrccc@{}}
+\toprule
+Set & Cond. & Faults & Train & Test & Rows & Life & Hist. & Inputs \\
+\midrule
+\tablerows{tables/data}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Problem Formulation}
+For engine $u$ with sensor vector $\mathbf{x}_u(t)$ and failure at cycle $T_u$, the label is the capped piecewise-linear RUL
+\begin{equation}
+r_u(t)=\min\bigl(T_u-t,\;125\bigr),
+\end{equation}
+which treats an engine with more than 125 cycles left as healthy \cite{li2018dcnn,zhang2022dast}. A model $f_\theta$ maps the last $W$ cycles to an estimate $\hat r_u(t)=f_\theta(\mathbf{x}_u(t-W{+}1),\dots,\mathbf{x}_u(t))$ and is fitted by minimising squared error. Test labels are capped the same way, and histories shorter than $W$ are padded at the front with their first row.
+
+\subsection{Data Preparation}
+A sensor's level depends far more on the flight condition than on wear (Fig.~\ref{fig:regimes}a). We find the conditions by k-means on the three settings, with $k$ set to the known number of conditions; on FD002 and FD004 the within-cluster sum of squares falls from more than $2\times10^{5}$ at $k=5$ to below 1 at $k=6$. Each sensor $s$ is then min-max scaled inside its condition $c(t)$,
+\begin{equation}
+\tilde x_s(t)=\frac{x_s(t)-m_{c(t),s}}{M_{c(t),s}-m_{c(t),s}},
+\end{equation}
+with $m$ and $M$ the minimum and maximum over training flights of that condition, after which the wear trend is visible (Fig.~\ref{fig:regimes}b). A sensor is dropped if its standard deviation stays below 0.01 in every condition; any threshold from 0.008 to 0.018 selects the same sensors. Whole engines are split 80/20 into fitting and validation sets (seed 42). Scaling statistics come from the whole training file, including the validation engines, and never from the test file.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{regimes}
+\caption{Sensor 11 of FD004 training engine 1; colour and marker show the k-means condition. (a) Raw values jump between one level per condition. (b) After condition-wise scaling the levels merge and the rise caused by wear appears.}
+\label{fig:regimes}
+\end{figure}
+
+\subsection{Models}
+\textbf{XGBoost} cannot read a sequence, so each window is summarised per sensor by its mean, standard deviation and least-squares slope
+\begin{equation}
+\beta_s=\frac{\sum_{\tau=1}^{W}(\tau-\bar\tau)\,(x_s(\tau)-\bar x_s)}{\sum_{\tau=1}^{W}(\tau-\bar\tau)^2},
+\end{equation}
+giving 42 features on FD001 and 45 on FD004. Trees are boosted on squared error with 80\% row and feature sampling \cite{chen2016xgboost}. The \textbf{LSTM} has two stacked layers and a linear head on the last hidden state after dropout (205,953 weights on FD001, 206,465 on FD004). The \textbf{Transformer} projects each cycle to width $d$, adds a learned position vector and applies two pre-norm encoder layers with four attention heads and feed-forward size $4d$; a linear head reads the last position (27,265 weights at $d{=}32$, 104,385 at $d{=}64$). Both networks predict $r/125$ and use Adam \cite{kingma2015adam} (rate $10^{-3}$, halved after 4 epochs without validation improvement), batches of 256 and at most 100 epochs, stopping after 15 such epochs and restoring the best weights. Predictions are clipped to $[0,125]$. We use PyTorch \cite{paszke2019pytorch}, XGBoost and scikit-learn \cite{pedregosa2011scikit} on CPU.
+
+\subsection{Hyperparameter Search}
+Every combination in Table~\ref{tab:space} was trained once (seed 42) on the engine-level hold-out split, and the lowest validation RMSE won. All window lengths are scored on windows ending at the same cycle or later, so they are compared on identical points. Early stopping on the validation engines sets the number of trees and epochs. A full grid keeps every tried combination reportable. The ranges follow earlier work (30 cycles is common \cite{li2018dcnn}), bracket the XGBoost default depth of 6 and keep networks small for at most 249 training engines. A pre-declaration of 14 November 2026 fixed the FD004 grids and the FD001 Transformer grid; FD001 XGBoost and LSTM keep the settings of our earlier FD001 study, tuned on the same validation engines and scoring points.
+
+\begin{table}[t]
+\caption{Search spaces and chosen values (FD001 / FD004). The values listed at the bottom were fixed; Section~\ref{sec:search} tests them.}
+\label{tab:space}
+\centering
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Setting & FD001 grid & FD004 grid & Chosen \\
+\midrule
+Window $W$ (all models) & 20, 30, 40$^{a}$ & 30, 40, 50 & 40 / 50 \\
+XGB tree depth & 3, 4, 5, 6, 8 & 4, 6, 8 & 5 / 4 \\
+XGB learning rate & 0.03, 0.05, 0.1 & 0.03, 0.1 & 0.03 / 0.03 \\
+XGB trees (max 3000) & early stop & early stop & 542 / 233 \\
+LSTM units & 32, 64, 128 & 64, 128 & 128 / 128 \\
+LSTM dropout & 0.1, 0.3 & 0.3 & 0.3 / 0.3 \\
+Transformer width & 32, 64 & 32, 64 & 32 / 64 \\
+Network epochs (max 100) & early stop & early stop & 9 to 23 \\
+\midrule
+\multicolumn{4}{@{}p{0.97\columnwidth}@{}}{Fixed: network layers 2; attention heads 4; Transformer dropout 0.1; Adam rate 0.001; batch 256; weight decay 0; XGBoost row and feature sampling 0.8, minimum child weight 1, leaf L2 penalty 1.} \\
+\bottomrule
+\multicolumn{4}{@{}l}{$^{a}$Transformer on FD001: 30 and 40 only. Trees are the seed-42 counts.}
+\end{tabular}
+\end{table}
+
+Five extensions were added after the presentation, each choosing by validation error. (i) \emph{Cross-validation} (CV) repeats the grids under 5-fold CV grouped by engine, with 15\% of the training folds held back for early stopping and preprocessing fitted on the training folds. (ii) \emph{Sensitivity} changes each fixed value one at a time and compares fold by fold. (iii) \emph{Windows} tries $W\in\{30,40,50,60,70\}$ on FD001 and FD004, scored from cycle 70. (iv) A \emph{uniform grid} (the FD004 grid) is searched on all four subsets, with test runs. Its winners are retrained on FD002 and FD004 with only 80 fitting engines, as many as in FD001 and FD003. It is searched again on FD002 and FD004 with global scaling (one range per column, settings added as inputs), where the tree limit rose from 3,000 to 20,000 because XGBoost was still improving, and everywhere with eight XGBoost features per sensor (adding extremes, the last value, the closing 10-cycle mean and its change from the opening one). (v) A \emph{short-history check}, added after we had examined test errors, cuts validation engines after 20 to $W{-}1$ cycles, pads them like short test engines and compares three XGBoost remedies: features over recorded cycles only, padded training windows, or both.
+
+\subsection{Evaluation}
+Final models were trained with seeds 42, 43 and 44 and scored once per test engine by RMSE, mean absolute error (MAE) and the C-MAPSS score \cite{saxena2008damage}
+\begin{equation}
+S=\sum_{i}\begin{cases}e^{-d_i/13}-1, & d_i<0\\ e^{d_i/10}-1, & d_i\ge 0\end{cases},\qquad d_i=\hat r_i-r_i,
+\end{equation}
+which penalises late predictions more (the form used in \cite{li2018dcnn,zhang2022dast}). Two baselines give context: the mean training RUL and linear regression on the window features. The decision rule is
+\begin{equation}
+g=1-\frac{\mathrm{RMSE}_{\text{deep}}}{\mathrm{RMSE}_{\text{XGB}}}\ge 0.15,
+\end{equation}
+applied to both deep models on FD004 and to the Transformer on FD001, where the LSTM had already failed it in our earlier study. A paired bootstrap \cite{efron1979bootstrap} (10,000 resamples of test engines, shared by the models, 95\% percentile interval) shows how far $g$ depends on the test engines. The extensions are exploratory and do not re-open the pre-declared verdict.
+
+\section{Results and Analysis}
+\subsection{How the Settings Were Chosen}
+\label{sec:search}
+Feedback on our presentation asked for the evidence behind every hyperparameter choice. The search presented there used one engine-level hold-out split; cross-validation was added afterwards. Fig.~\ref{fig:search} shows the validation error of each grid combination, and the window decides most. For XGBoost on FD001 the best error falls from 14.14 cycles at $W{=}20$ to 11.82 at 30 and 10.82 at 40, while the 15 combinations of depth and learning rate at $W{=}40$ lie between 10.82 and 11.48. On FD004, XGBoost improves from 18.09 at $W{=}30$ to 16.05 at 50, and at that window no other grid parameter moves any model by more than half a cycle.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{search_grid}
+\caption{Validation RMSE of every grid-search setting. The upper number is the hold-out error that decided each choice and the italic one the CV mean added later (d: tree depth, lr: learning rate, u: LSTM units, p: dropout, w: Transformer width).}
+\label{fig:search}
+\end{figure*}
+
+Cross-validation gives the same reading. Like the hold-out split, it picks the longest window offered for all six pairs of subset and model (expected, as error was still falling at the grid edge), and the identical setting for XGBoost and the LSTM on FD004. In the other four cases our choice ranks second to sixth and trails the CV best by at most 0.12 cycles, less than the scatter of the fold-by-fold differences (standard deviation 0.12 to 0.66). With their chosen settings, the three FD004 models tie at 14.1 cycles under CV.
+
+Fig.~\ref{fig:sens} tests the fixed values. For XGBoost no single change moves the CV error by more than 0.18 cycles on FD001 or 0.06 on FD004. The networks react more: a learning rate of $3\times10^{-4}$ costs the FD001 LSTM 0.77 cycles, and dropout 0.3 costs the FD004 Transformer 1.13, in every fold. On FD001 some fixed Transformer values were not the best, since one encoder layer ($-0.64$), two heads ($-0.39$) or a weight decay of $10^{-4}$ ($-0.38$) would each have lowered the error. We did not rerun the test set with these changes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{sensitivity}
+\caption{Change in CV RMSE when one fixed value is moved from the chosen setting (mean and standard deviation of fold-wise differences). Points left of zero beat our choice.}
+\label{fig:sens}
+\end{figure}
+
+The searched windows also stopped too early (Fig.~\ref{fig:windows}). From 50 to 70 cycles the FD004 error falls from 14.62 to 14.00 for the LSTM and from 14.44 to 13.91 for the Transformer. On FD001 the Transformer improves from 13.00 at 40 cycles to 11.56 at 70, whereas XGBoost is best near 50 to 60. Longer windows have a price at test time, because more engines are shorter than the window: on FD004 their number grows from 20 at 50 cycles to 36 at 70.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{windows}
+\caption{CV RMSE against window length, other settings as chosen, all windows scored from cycle 70. Bars: standard deviation over five folds.}
+\label{fig:windows}
+\end{figure}
+
+\subsection{Pre-Declared Test Results (RQ1, RQ2)}
+Table~\ref{tab:test} gives the results reported at our presentation. Neither deep model passes the 15\% rule. On FD001, XGBoost is best, and the LSTM and Transformer are 6.6\% and 9.2\% worse. On FD004 the order reverses, with the Transformer 12.2\% and the LSTM 8.8\% below XGBoost. Their bootstrap intervals, [4.0, 21.0] and [0.7, 16.6], exclude zero, yet only 26\% and 6\% of the resamples reach 15\%. For RQ2, the Transformer is 2.5\% worse than the LSTM on FD001 and 3.7\% better on FD004, and neither bootstrap interval of the retrained models excludes zero. The metrics can disagree: on FD004 the Transformer has the lowest MAE but a worse C-MAPSS score than the LSTM, because it is late by a wide margin on more engines.
+
+\begin{table}[t]
+\caption{Pre-declared test results (XGBoost and networks: means over three seeds, $\pm$ standard deviation). Train, Val.: RMSE on scored windows. Gain: reduction of test RMSE against XGBoost in percent.}
+\label{tab:test}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llccccrr@{}}
+\toprule
+Set & Model & Train & Val. & Test RMSE & MAE & Score & Gain \\
+\midrule
+\tablerows{tables/test}
+\bottomrule
+\end{tabular}
+\end{table}
+
+We retrained all 18 final models on a Linux cluster. Every test mean came within 0.10 cycles of Table~\ref{tab:test}, although one FD004 LSTM seed moved by 0.28. The analyses below use the retrained models. Their FD004 lead sits mostly among engines with much life left: for true RUL from 100 to 125 the RMSE is 16.2 for XGBoost, 12.7 for the LSTM and 10.3 for the Transformer, while below 50 cycles the three are close (7.1, 6.8 and 6.1) and from 50 to 99 the Transformer is worst.
+
+\subsection{Test Engines With Short Histories}
+An engine-by-engine look exposed an unplanned cause. Twenty of the 248 FD004 test engines have fewer than 50 recorded cycles, so their window is padded with its first row, and 18 of them have more than 125 cycles left. On these engines XGBoost has an RMSE of 22.97 cycles and predicts 19.1 cycles too low on average, against about 8 cycles for both networks (Table~\ref{tab:short}). All 20 fall in the 100 to 125 band; without them its errors are 14.1, 13.6 and 10.7. On the other 228 engines the networks lead by only 1.0\% and 4.2\%, and both intervals include zero. On FD002 the lead also vanishes on unpadded engines, although its Transformer struggles with the padded ones too. No training, validation or CV window is ever padded, so no search could notice this.
+
+\begin{table}[t]
+\caption{Retrained (FD004) and uniform-grid (FD002) models, three seeds: test RMSE on padded engines (shorter than 50 cycles) and others; gains over XGBoost in \% with 95\% bootstrap intervals. Adapted: XGBoost trained with padded windows, features over recorded cycles only.}
+\label{tab:short}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Padded & Others & Gain, all engines & Gain, others \\
+\midrule
+\tablerows{tables/short}
+\bottomrule
+\end{tabular}
+\end{table}
+
+We then wrote down a check before running it. On truncated validation engines XGBoost is again far behind the FD004 LSTM and Transformer (21.6 against 16.5 and 15.7), which supports the explanation without using test labels. Combining padded training windows with features over recorded cycles was the best remedy there (10.5). On the FD004 test set it cuts the short-engine error from 22.97 to 8.55 but makes the other engines worse (14.16 to 14.68). Overall XGBoost improves from 15.06 to 14.28, and the lead over it is 7.4\% [0.1, 15.1] for the Transformer and 4.5\% [$-2.8$, 11.4] for the LSTM. On FD001 the same remedy raises the test error from 12.42 to 13.02.
+
+\subsection{Operating Conditions (RQ3)}
+The last block of Table~\ref{tab:study} replaces condition-wise scaling by global scaling, tuned again over the same grid. XGBoost deteriorates from 15.06 to 28.56 cycles on FD004 and from 14.44 to 18.79 on FD002. The networks lose less, so their lead grows to between 22\% and 33\% even on engines that need no padding. Tuning did not rescue XGBoost, which had scored 29.36 on FD004 with one fixed setting at our presentation. Some networks vary strongly between seeds here; one FD004 LSTM seed reached only 23.8. A likely but untested reason for the gap is that a window mean mixes cycles from different conditions, while a network sees each cycle's settings beside its sensors. Much of the apparent deep-model advantage on such data thus depends on whether preprocessing or the model removes condition effects.
+
+\subsection{Subsets, Training Size and Features (RQ4)}
+Table~\ref{tab:study} also applies one grid to all four subsets. With a single flight condition, XGBoost is as good as or better than both networks. With six, the networks lead on the full test set, but on unpadded engines neither lead can be told apart from zero (Table~\ref{tab:short}). Cutting FD002 and FD004 to 80 fitting engines raises every error by 0.3 to 1.3 cycles; the FD004 gains shrink to 8.0\% and 8.7\%, and the FD002 Transformer falls behind XGBoost. Richer features help XGBoost by 0.3 to 0.5 cycles on FD002 and FD004 and hurt it on FD001 and FD003. A longer window did not always pay off either: on FD001 the uniform grid moved XGBoost and the LSTM to $W{=}50$ (with other depth, rate or units), and their test RMSE rose from the retrained 12.42 to 13.43 and from 13.21 to 13.82. For RQ4, then, no check with condition-wise scaling lets a network pass the 15\% rule, and what lead remains on six-condition data rests mainly on padded engines.
+
+\begin{table}[t]
+\caption{Test RMSE under one grid for all subsets, with 80 fitting engines, and with global scaling (mean $\pm$ standard deviation, three seeds; fitting engines in parentheses).}
+\label{tab:study}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Set & XGBoost & XGB, rich & LSTM & Transformer \\
+\midrule
+\tablerows{tables/study}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Published Results}
+Table~III of the DAST paper \cite{zhang2022dast} lists FD001/FD004 test RMSE of 12.61/23.31 for a convolutional network \cite{li2018dcnn}, 12.42/21.50 for an attention hybrid \cite{liu2021agcnn} and 11.43/18.36 for DAST. Our best FD001 error (12.42) is close to these, our networks are 0.6 to 2.1 cycles higher, and our FD004 errors are lower. We do not claim an improvement, since the studies differ in scaling, window and number of runs \cite{pasa2019operating}.
+
+\subsection{Deployment Cost and Maintenance Use}
+We exported the seed-42 models to C with 32-bit floats and timed them on a Raspberry Pi Pico (RP2040 at 200\,MHz, no floating-point unit), using 10 test engines per subset. A PC build of the same code matched Python within 0.07 cycles on all test engines. One prediction, features included, takes XGBoost 5.9\,ms on FD001 and 3.8\,ms on FD004, the LSTM 9.1 and 11.4\,s, and the Transformer 1.2 and 6.0\,s. The models occupy 211 and 47\,KB, 801 and 803\,KB, and 107 and 408\,KB. Seconds are acceptable for one update per landing but not for frequent predictions; energy was not measured.
+
+As an illustration of the business goal, we replayed the run-to-failure validation engines with the seed-42 models. Servicing an engine when its predicted RUL first fell to 30 cycles caused no failure with any model and needed 26 to 27\% (FD001) and about 39\% (FD004) fewer shop visits per cycle flown than servicing every engine at 128 cycles, the shortest training life. The same engines had served for tuning, so this is not a forecast.
+
+\section{Discussion}
+Our answer to the question in the title is mostly no. Neither network met the rule, and with one flight condition the tuned trees were at least as accurate. The FD004 lead does appear on the official test set, but it depends on two choices. The first is how a model copes with an engine that has less history than the window: without those 20 engines, or with XGBoost adapted to padded windows, the lead shrinks and mostly cannot be separated from zero. CV, which never pads, also ties the three FD004 models. The second is preprocessing: the FD004 gap is 9 to 12\% with condition-wise scaling and 35 to 45\% with global scaling. On cost grounds, XGBoost with condition-wise scaling is a reasonable default for a maintenance team. Engines with short histories need separate handling, since the remedy we tried helps them at the expense of others.
+
+The study has limits. C-MAPSS is simulated and its test sets are small: the pre-declared bootstrap intervals reach 8 to 13 points either side of the estimate, without correction for the number of comparisons. Final settings come from a single hold-out split that also served for early stopping, and grid sizes differ between models (45 against 4 settings on FD001), although CV agreed closely with the choices. The extensions were designed after the first test results were known, the short-history check after we had examined test errors, and its selection rule ignored the cost on full windows. They explain the pre-declared result and do not replace it. Only XGBoost received padded training windows, and one-factor changes ignore interactions.
+
+\section{Conclusion}
+With a shared engine split, condition-wise scaling and a rule set in advance, neither an LSTM nor a small Transformer cut test RMSE on FD001 or FD004 by 15\% against XGBoost. XGBoost was ahead on FD001. On FD004 the retrained LSTM and Transformer led by 9.4\% and 12.2\% over all test engines, but by only 1.0\% and 4.2\% on engines with a full window of history. Grid tables, cross-validation and single-factor tests show that the window mattered most and that our ranges stopped short of its best value. Future work should handle short histories explicitly, search longer windows and repeat the comparison on real engine data.
+
+\section*{Code and Data Availability}
+Source code, configurations, checkpoints, run records and result tables are at \url{https://github.com/treoa/cmapss-rul} (release v1.0), with single commands to retrain and to re-evaluate the models. The C-MAPSS data come from the NASA Prognostics Data Repository \cite{saxena2008dataset}; a script in the repository downloads them.
+
+\section*{Author Contributions (CRediT)}
+\textbf{Nauryzbek Medetov}: conceptualization (goals and success criteria), data curation (datasets), software (data preparation with condition-wise scaling), investigation (microcontroller measurement).
+\textbf{Anuar Suleimenov}: software (LSTM and Transformer models), methodology (search space and tuning), formal analysis (test results and bootstrap check).
+\textbf{Zhalgasbek Bolatov}: formal analysis (published comparison and deployment cost), writing - original draft (discussion, limitations and conclusions).
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
