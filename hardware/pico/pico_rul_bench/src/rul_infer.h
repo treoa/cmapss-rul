@@ -1,7 +1,7 @@
 // Plain C inference for the three RUL models of Presentation 2 (XGBoost, LSTM, Transformer).
 // Float32, no libraries, no optimisation tricks: each model is computed exactly as it was trained.
 // The same file is compiled on the PC (to check it against Python) and on the Pico.
-// Include the generated headers (data, xgb, lstm, trf) BEFORE this file.
+// Include the generated headers (data, xgb, lstm, trf) before this file.
 #ifndef RUL_INFER_H
 #define RUL_INFER_H
 #include <math.h>
@@ -10,7 +10,6 @@
 #define RUL_CAP 125.0f
 static inline float rul_clip(float v) { return v < 0.0f ? 0.0f : (v > RUL_CAP ? RUL_CAP : v); }
 
-// ------------------------------------------------------------------------------------------------ XGBoost
 // Step 1: three features per sensor over the window (mean, spread, slope). Step 2: walk every tree.
 static float xgb_feat[3 * DS_S];
 
@@ -45,7 +44,6 @@ static float xgb_predict(const float *x) {                 // x: DS_T rows of DS
   return rul_clip(out);
 }
 
-// ------------------------------------------------------------------------------------------------ LSTM
 // 2 layers, read cycle by cycle. Gate order as in PyTorch: input, forget, cell, output.
 static float lstm_h0[LSTM_H], lstm_c0[LSTM_H], lstm_h1[LSTM_H], lstm_c1[LSTM_H], lstm_g[4 * LSTM_H];
 static inline float rul_sigmoid(float v) { return 1.0f / (1.0f + expf(-v)); }
@@ -77,7 +75,6 @@ static float lstm_predict(const float *x) {
   return rul_clip(out * RUL_CAP);
 }
 
-// ------------------------------------------------------------------------------------------------ Transformer
 // Linear embedding + learned positions, 2 pre-norm encoder layers with 4 heads, RUL read from the last cycle.
 #define TRF_DH (TRF_D / TRF_HEADS)
 static float trf_z[DS_T * TRF_D], trf_n[DS_T * TRF_D], trf_q[DS_T * TRF_D], trf_k[DS_T * TRF_D], trf_v[DS_T * TRF_D], trf_a[DS_T * TRF_D];

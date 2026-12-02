@@ -1,5 +1,3 @@
-"""Regression metrics, the C-MAPSS asymmetric score and a paired bootstrap."""
-
 import numpy as np
 
 
@@ -12,10 +10,7 @@ def mae(y: np.ndarray, p: np.ndarray) -> float:
 
 
 def nasa_score(y: np.ndarray, p: np.ndarray) -> float:
-    """Sum of exponential penalties; late predictions (p > y) cost more than early ones.
-
-    Constants 13 (early) and 10 (late) follow Saxena et al., PHM 2008.
-    """
+    # 13 for early and 10 for late predictions, as in the PHM 2008 paper.
     d = np.asarray(p, float) - np.asarray(y, float)
     return float(np.sum(np.where(d < 0, np.exp(-d / 13) - 1, np.exp(d / 10) - 1)))
 
@@ -32,11 +27,7 @@ def paired_bootstrap(
     seed: int = 0,
     margin: float = 15.0,
 ) -> dict[str, float]:
-    """Percentage RMSE reduction of ``challenger`` over ``baseline`` with a 95% interval.
-
-    Predictions are shaped (seeds, engines). Each resample draws test engines with replacement,
-    applies the same draw to both models and averages the per-seed RMSE.
-    """
+    # Predictions are shaped (seeds, engines). Both models share each resample of engines.
     y = np.asarray(y, float)
     baseline, challenger = np.atleast_2d(baseline), np.atleast_2d(challenger)
     draws = np.random.default_rng(seed).integers(0, len(y), size=(n_resamples, len(y)))

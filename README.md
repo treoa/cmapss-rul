@@ -23,7 +23,7 @@ scripts/         command line entry points; scripts/slurm/ for clusters
 tests/           unit tests
 notebooks/       notebooks of the earlier project stages, stored with their outputs
 data/sample/     first three training and test engines of FD001 and FD004
-results/         recorded results, logs, checkpoints, tables, figures, protocol addendum
+results/         recorded results, logs, checkpoints, tables, figures, notes on the extra experiments
 hardware/pico/   inference cost measured on a Raspberry Pi Pico
 report/          LaTeX source of the report
 ```
@@ -176,82 +176,34 @@ export CMAPSS_RUNS_DIR="$CMAPSS_ROOT/runs" CMAPSS_DATA_DIR="$CMAPSS_ROOT/data/ra
 make aggregate figures PYTHON="$CMAPSS_ROOT/env/bin/python"
 ```
 
-## Presentation 2 results
+## Results
 
-Rules fixed before the runs: a deep model counts as a win only if its mean test RMSE is at least
-15% below that of tuned XGBoost. Errors are in flights. Test RMSE of the three main models is the
-mean and standard deviation over seeds 42, 43 and 44; MAE, NASA score and validation RMSE are
-means. The NASA score sums an exponential penalty over the test engines that is steeper for late
-predictions.
+The rule fixed before the runs was that a network has to cut mean test RMSE by at least 15% against
+tuned XGBoost. On FD001, XGBoost has a test RMSE of 12.42, against 13.23 for the LSTM and 13.56 for
+the Transformer. On FD004 the Transformer reaches 13.23 and the LSTM 13.74, against 15.06 for
+XGBoost, which is 12.2% and 8.8% lower. Neither network reaches 15% on either dataset. These are
+means over seeds 42, 43 and 44, in flights. The test results are in
+`results/presentation2/results_presentation2.json`, the validation error of every setting searched
+is in `results/presentation2/tuning_validation_errors_all_settings.csv`, and the chosen settings
+are in `configs/final.yaml`.
 
-| Dataset | Model | Validation RMSE | Test RMSE | Test MAE | Test NASA score |
-|---|---|---|---|---|---|
-| FD001 | Mean-RUL predictor | 41.56 | 40.26 | 35.34 | 14,772 |
-| FD001 | Linear regression | 13.26 | 14.01 | 10.73 | 306 |
-| FD001 | XGBoost | 10.80 | 12.42 ± 0.08 | 9.16 | 261 |
-| FD001 | LSTM | 10.67 | 13.23 ± 0.23 | 9.34 | 346 |
-| FD001 | Transformer | 11.24 | 13.56 ± 0.04 | 9.65 | 339 |
-| FD004 | Mean-RUL predictor | 42.11 | 43.65 | 37.81 | 79,002 |
-| FD004 | Linear regression | 19.51 | 17.09 | 13.13 | 1,352 |
-| FD004 | XGBoost | 16.08 | 15.06 ± 0.09 | 10.55 | 1,094 |
-| FD004 | LSTM | 15.90 | 13.74 ± 0.18 | 9.97 | 878 |
-| FD004 | Transformer | 15.56 | 13.23 ± 0.13 | 8.52 | 1,045 |
+Further experiments were added after the presentation. They are described in
+`results/extra_experiments.md` and do not change the results above. In every search the setting with the lowest validation RMSE wins, and test results
+are never used to choose anything. Their tables are in `results/tables/`: `reproduce_final.csv`
+(the final settings retrained), `cv_search.csv` (5-fold cross-validation of the presentation
+grids), `sensitivity.csv` (one fixed parameter changed at a time), `extended_windows.csv` (windows
+of 30 to 70 flights), `uniform_grid.csv` and `uniform_final.csv` (one grid on all four subsets),
+`matched_size_final.csv` (80 fitting engines), `global_scaling_grid.csv` and
+`global_scaling_final.csv` (global instead of per-condition scaling) and `rich_features_grid.csv`
+and `rich_features_final.csv` (more window features for XGBoost). `make aggregate` also writes
+`bootstrap.csv`, `bootstrap_transformer_vs_lstm.csv`, `short_history_split.csv`,
+`error_by_rul_band.csv`, `label_cap_effect.csv` and `run_summary.json`, and `make padding` writes
+`padding_validation.csv`, `padding_test.csv` and `padding_bootstrap.csv`.
 
-Neither network reached the 15% margin on either dataset. Gain over XGBoost in test RMSE (positive
-means a lower error), with 95% intervals from a paired bootstrap over test engines:
-
-| Dataset | Model | Gain over XGBoost | 95% interval |
-|---|---|---|---|
-| FD001 | LSTM | -6.6% | -19.2% to +5.3% |
-| FD001 | Transformer | -9.2% | -21.3% to +3.3% |
-| FD004 | LSTM | +8.8% | +0.7% to +16.6% |
-| FD004 | Transformer | +12.2% | +4.0% to +21.0% |
-
-With one global min-max scale per sensor on FD004 and the operating settings as extra inputs
-(same model settings, not re-tuned, one seed for the networks), test RMSE was 29.36 for XGBoost,
-16.63 for the LSTM and 14.71 for the Transformer.
-
-Sources: `results/presentation2/results_presentation2.json`. The validation error of every setting
-searched is in `results/presentation2/tuning_validation_errors_all_settings.csv`, tuning logs and
-training histories are in `results/presentation2/logs/`, and the chosen settings are in
-`configs/final.yaml`.
-
-## Experiments added after Presentation 2
-
-These are described in [`results/protocol_addendum.md`](results/protocol_addendum.md), written
-before the runs started. They are exploratory and do not reopen the Presentation 2 verdict. In
-every search the setting with the lowest validation RMSE wins, and test results are never used to
-choose anything. Test runs report the mean and standard deviation over seeds 42, 43 and 44, and
-the 15% margin is shown for comparison only.
-
-| Experiment | Question and method | Tables in `results/tables/` |
-|---|---|---|
-| `reproduce` | Do the final settings retrain to the same numbers? Retrains them and scores the test set. | `reproduce_final.csv` |
-| `cv` | Does 5-fold engine-grouped cross-validation of the Presentation 2 grids pick the same settings as the single split? Each fold holds back 15% of its training engines for early stopping. The test set is not touched. | `cv_search.csv` |
-| `sensitivity` | How much does each fixed parameter move validation error? One factor at a time around the chosen setting on FD001 and FD004, on the same folds. | `sensitivity.csv` |
-| `windows` | Does error keep falling with longer windows? Lengths 30 to 70 on FD001 and FD004, on the same folds, all scored from cycle 70. | `extended_windows.csv` |
-| `uniform` | How does the ranking depend on flight conditions and fault modes? One grid and a hold-out split on all four subsets. | `uniform_grid.csv`, `uniform_final.csv` |
-| `matched_size` | Does the ranking on FD002 and FD004 survive cutting the fit engines to 80? Settings come from `uniform`; each seed also draws the engines. | `matched_size_final.csv` |
-| `global_scaling` | How large is the gap on FD002 and FD004 with global scaling when it is tuned again? Operating settings are added as inputs. | `global_scaling_grid.csv`, `global_scaling_final.csv` |
-| `rich_features` | Does XGBoost close the gap with more window features? Adds minimum, maximum, last value, the mean of the last 10 cycles and its change from the first 10, on all four subsets. | `rich_features_grid.csv`, `rich_features_final.csv` |
-
-`make aggregate` also writes `bootstrap.csv`, `bootstrap_transformer_vs_lstm.csv`,
-`short_history_split.csv`, `error_by_rul_band.csv`, `label_cap_effect.csv` and
-`run_summary.json`. `make padding` writes `padding_validation.csv`, `padding_test.csv` and
-`padding_bootstrap.csv`.
-
-### What they showed
-
-* Cross-validation picks the same window as the single split for every dataset and model. Longer
-  windows than the ones searched at Presentation 2 lower validation error further in most cases.
-* On FD004, 20 of the 248 test engines are shorter than the 50-flight window. XGBoost's RMSE on
-  them is 23.0 against about 8 for the networks. On the other 228 engines the gain of the
-  retrained LSTM and Transformer over XGBoost falls from 9.4% and 12.2% to 1.0% and 4.2%, with
-  95% intervals that include zero. FD002 shows the same pattern for the networks' lead.
-* Training XGBoost on padded windows, with features over the recorded flights only, brings its
-  error on the short engines down to 8.5 but raises it on the others (14.16 to 14.68).
-* With global scaling instead of per-condition scaling, XGBoost's FD004 test RMSE is 28.6, and
-  the networks lead by a wide margin.
+On FD004, 20 of the 248 test engines are shorter than the 50-flight window. XGBoost's RMSE on them
+is 23.0, against about 8 for the networks. On the other 228 engines the lead of the retrained LSTM
+and Transformer over XGBoost falls from 9.4% and 12.2% to 1.0% and 4.2%, and the 95% intervals
+include zero.
 
 ## Further analyses
 
@@ -287,7 +239,7 @@ make format
 ```
 
 Tests that need the downloaded files are skipped when those are absent. The notebooks and
-`hardware/pico/edge_lib.py` are kept as they were run and are excluded from linting.
+`hardware/pico/edge_lib.py` are excluded from linting.
 
 ## Data and code availability
 

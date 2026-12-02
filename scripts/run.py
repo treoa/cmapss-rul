@@ -1,9 +1,3 @@
-"""Run a stage of experiments in a process pool. Finished tasks are skipped, so runs resume.
-
-Example:
-    python scripts/run.py --stage 1 --shard 0 --num-shards 6 --workers 64
-"""
-
 import argparse
 import multiprocessing as mp
 import sys
@@ -18,7 +12,6 @@ from cmapss_rul import paths, tasks  # noqa: E402
 
 
 def cost(task: tasks.Task) -> float:
-    """Rough relative run time, used to start long fits first and balance shards."""
     if task.model == "XGBoost":
         return task.params["window"] * 0.01
     size = task.params.get("hidden", task.params.get("width"))
@@ -45,7 +38,7 @@ def execute(task: tasks.Task, save: bool) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     parser.add_argument("--stage", type=int, choices=(1, 2), default=1)
     parser.add_argument("--experiment", help="run only one named experiment of the stage")
     parser.add_argument("--shard", type=int, default=0)

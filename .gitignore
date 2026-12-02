@@ -3,7 +3,7 @@ data/raw/
 results/runs/
 results/checkpoints/retrained/
 
-# Headers written by hardware/pico/export.py
+# C headers for the Pico sketch
 hardware/pico/pico_rul_bench/src/fd00*.h
 hardware/pico/_pc_check/
 

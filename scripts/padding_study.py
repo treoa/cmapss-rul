@@ -1,10 +1,3 @@
-"""Do short engine histories explain part of XGBoost's test error?
-
-Compares four ways of handling padded windows, chooses one on truncated validation engines and
-scores only that one and the unchanged model on test. The rules are in
-results/protocol_addendum.md. Needs the runs and checkpoints of the "reproduce" experiment.
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -36,7 +29,6 @@ def select(windows: data.Windows, keep: np.ndarray) -> data.Windows:
 
 
 def window_sets(dataset: str, length: int, min_end: int) -> tuple[dict, data.Prepared]:
-    """Fit, validation, truncated and test windows of the single hold-out split."""
     raw = data.load_raw(dataset, paths.data_dir())
     prepared = data.prepare(raw)
     fit, val = data.holdout_split(np.array(sorted(raw.train.unit.unique())))
@@ -89,16 +81,15 @@ def run_network(task: tasks.Task, sets: dict, n_inputs: int) -> dict:
 
 
 def compare_with_run(task: tasks.Task, guesses: np.ndarray) -> None:
-    """Report how far a rebuilt model is from the stored predictions of the same task."""
     stored = tasks.load_result(paths.runs_dir(), task)
     if stored is None:
         raise FileNotFoundError(f"missing reproduce run: {task}")
     gap = np.abs(guesses - np.array(stored["test_prediction"])).max()
-    print(f"{task.dataset} {task.model} seed {task.seed}: largest gap to stored run {gap:.4f}")
+    print(task.dataset, task.model, task.seed, "largest gap to stored run", round(float(gap), 4))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=paths.RESULTS_DIR / "tables")
     out = parser.parse_args().out
     out.mkdir(parents=True, exist_ok=True)
@@ -183,7 +174,8 @@ def main() -> None:
     ):
         frame = pd.DataFrame(rows)
         frame.to_csv(out / f"{name}.csv", index=False, float_format="%.4f")
-        print(f"\n{name}\n{frame.to_string(index=False, float_format='%.3f')}")
+        print(name)
+        print(frame)
 
 
 if __name__ == "__main__":

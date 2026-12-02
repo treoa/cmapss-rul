@@ -1,9 +1,3 @@
-"""Locations of configs, data and outputs.
-
-Data and run outputs can be redirected with environment variables so that large files live
-outside the source tree (for example on a cluster file system).
-"""
-
 import os
 from pathlib import Path
 from typing import Any
@@ -32,6 +26,5 @@ def checkpoint_dir() -> Path:
 
 
 def load_config(name: str) -> dict[str, Any]:
-    """Read ``configs/<name>.yaml``."""
     with open(CONFIG_DIR / f"{name}.yaml") as handle:
         return yaml.safe_load(handle)

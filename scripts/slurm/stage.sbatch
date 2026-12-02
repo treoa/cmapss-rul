@@ -9,7 +9,7 @@
 #SBATCH --mem=128G
 #SBATCH --time=08:00:00
 
-# Submitted by scripts/slurm/submit.sh, which sets STAGE, NUM_SHARDS and CMAPSS_ROOT.
+# Needs STAGE, NUM_SHARDS and CMAPSS_ROOT in the environment.
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
 source "$CMAPSS_ROOT/env/bin/activate"

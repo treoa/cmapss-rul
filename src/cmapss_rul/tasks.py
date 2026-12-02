@@ -1,5 +1,3 @@
-"""One task is one model fit: data split, preprocessing, training and scoring."""
-
 import hashlib
 import itertools
 import json
@@ -45,7 +43,7 @@ class Task:
 
 
 def full_params(model: str, chosen: dict) -> dict:
-    """Spell out every hyperparameter so that identical settings share one task id."""
+    # Every hyperparameter is spelled out so that identical settings share one task id.
     base = load_config("base")["defaults"][model]
     return {**base, **chosen}
 
@@ -59,7 +57,6 @@ def expand(model: str, grid: dict) -> list[dict]:
 
 
 def reproduce_tasks() -> list[Task]:
-    """The Presentation 2 final models, retrained and scored on test."""
     base, final = load_config("base"), load_config("final")
     return [
         Task(
@@ -77,7 +74,6 @@ def reproduce_tasks() -> list[Task]:
 
 
 def cv_tasks() -> list[Task]:
-    """Engine-grouped cross-validation of every setting in the presentation grids."""
     base, grid = load_config("base"), load_config("grid")["presentation"]
     return [
         Task(ds, model, params, base["min_end"]["presentation"][ds], split="cv", fold=fold)
@@ -89,7 +85,6 @@ def cv_tasks() -> list[Task]:
 
 
 def sensitivity_variants(ds: str, model: str) -> list[tuple[str, object, dict]]:
-    """(factor, value, params) for the baseline and each one-factor change."""
     chosen = full_params(model, load_config("final")[ds][model])
     out = [("baseline", None, chosen)]
     for factor, values in load_config("study")["sensitivity"][model].items():
@@ -130,7 +125,6 @@ def window_tasks() -> list[Task]:
 
 
 def grid_tasks(kind: str) -> list[Task]:
-    """Hold-out searches under the uniform grid: "uniform", "global_scaling" or "rich_features"."""
     min_end = load_config("base")["min_end"]["uniform"]
     grid = load_config("grid")["uniform"]
     datasets = load_config("study")[kind]["datasets"]
@@ -173,7 +167,6 @@ def load_result(runs: Path, task: Task) -> dict | None:
 
 
 def best_on_validation(runs: Path, tasks: list[Task]) -> dict[tuple[str, str], Task]:
-    """Per (dataset, model) the task with the lowest validation RMSE; fails if any is missing."""
     best: dict[tuple[str, str], tuple[float, Task]] = {}
     for task in tasks:
         result = load_result(runs, task)
@@ -190,7 +183,6 @@ def final_from(chosen: Task, seed: int, n_fit: int = 0, draw: int = 0) -> Task:
 
 
 def second_stage(runs: Path) -> dict[str, list[Task]]:
-    """Test-set runs of the settings that won each hold-out search."""
     seeds = load_config("base")["seeds"]
     study = load_config("study")
     out = {}
@@ -209,7 +201,6 @@ def second_stage(runs: Path) -> dict[str, list[Task]]:
 
 
 def split_engines(task: Task, units: np.ndarray) -> dict[str, np.ndarray | None]:
-    """Engine ids for fitting, early stopping, scoring and preprocessing statistics."""
     base = load_config("base")
     if task.split == "holdout":
         fit, val = data.holdout_split(units)
@@ -318,7 +309,7 @@ def save_model(model, task: Task, folder: Path) -> None:
 
 
 def write_result(runs: Path, result: dict) -> None:
-    """Write atomically so that a killed job never leaves half a file."""
+    # Written atomically so that a killed job never leaves half a file.
     runs.mkdir(parents=True, exist_ok=True)
     final = runs / f"{result['task_id']}.json"
     partial = final.with_suffix(f".tmp{os.getpid()}")

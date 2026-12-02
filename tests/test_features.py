@@ -16,7 +16,7 @@ SLOPES = np.array([0.5, -2.0, 0.0])
 
 @pytest.fixture
 def ramps() -> np.ndarray:
-    """Windows whose inputs grow linearly with known slopes; the offset differs per window."""
+    # Inputs grow linearly with known slopes; the offset differs per window.
     t = np.arange(LENGTH, dtype=np.float32)
     offsets = np.arange(N, dtype=np.float32)[:, None, None]
     return (offsets + t[None, :, None] * SLOPES[None, None, :]).astype(np.float32)

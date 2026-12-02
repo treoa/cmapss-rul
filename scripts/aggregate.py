@@ -1,5 +1,3 @@
-"""Turn per-run JSON files into the tables under results/tables/."""
-
 import argparse
 import json
 import sys
@@ -33,7 +31,6 @@ def setting(result: dict) -> dict:
 
 
 def holdout_table() -> pd.DataFrame:
-    """Validation errors of the single-split searches shown at Presentation 2."""
     path = paths.RESULTS_DIR / "presentation2" / "tuning_validation_errors_all_settings.csv"
     frame = pd.read_csv(path).rename(
         columns={"tree_depth": "max_depth", "lstm_units": "hidden", "transformer_width": "width"}
@@ -229,7 +226,6 @@ def labels(dataset: str, capped: bool = True) -> np.ndarray:
 
 
 def history_lengths(dataset: str) -> np.ndarray:
-    """Recorded cycles of every test engine, in engine order."""
     raw = data.load_raw(dataset, paths.data_dir())
     return raw.test.groupby("unit").cycle.max().to_numpy()
 
@@ -239,7 +235,6 @@ def window_lengths(results: list[dict]) -> dict[tuple[str, str], int]:
 
 
 def short_history_split(finals: dict[str, list[dict]]) -> pd.DataFrame:
-    """Test error on engines shorter than the model's window (padded) and on the others."""
     rows = []
     for study, results in finals.items():
         windows = window_lengths(results)
@@ -265,7 +260,6 @@ def short_history_split(finals: dict[str, list[dict]]) -> pd.DataFrame:
 def bootstrap_rows(
     study: str, models: list[dict], baseline: list[dict], base_name: str
 ) -> list[dict]:
-    """Each model against ``base_name``, on all test engines and on those neither model pads."""
     guesses, base = predictions(models), predictions(baseline)
     windows, base_windows = window_lengths(models), window_lengths(baseline)
     rows = []
@@ -322,7 +316,7 @@ def bands_and_cap(preds: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=paths.RESULTS_DIR / "tables")
     out = parser.parse_args().out
     out.mkdir(parents=True, exist_ok=True)

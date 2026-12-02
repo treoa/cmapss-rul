@@ -1,11 +1,3 @@
-"""Compare servicing on a fixed schedule with servicing when a model predicts few flights left.
-
-A port of the shop-visit simulation behind the business impact slide of Presentation 2, run on
-the held-out validation engines with the shipped seed-42 models. The engines are simulated and
-the validation engines were also used for tuning, so the output compares policies on this data
-and does not forecast savings for a real fleet.
-"""
-
 import argparse
 import json
 import sys
@@ -28,7 +20,6 @@ SEED = 42
 
 
 def fixed_schedules(life: pd.Series, fit_units: np.ndarray, val_units: np.ndarray) -> dict:
-    """Service every engine at the shortest life seen, among all engines or the fit engines only."""
     shortest, shortest_fit = int(life.min()), int(life[fit_units].min())
     held_out = life[val_units]
     return {
@@ -56,11 +47,7 @@ def fixed_schedules(life: pd.Series, fit_units: np.ndarray, val_units: np.ndarra
 def service_on_prediction(
     predicted: np.ndarray, windows: data.Windows, life: pd.Series, margin: int
 ) -> dict:
-    """Service each engine at the first cycle where its predicted RUL is at most ``margin``.
-
-    An engine that is not serviced before its last cycle counts as a failure, with its whole
-    life used and no flights wasted.
-    """
+    # An engine that is not serviced before its last cycle counts as a failure.
     used, wasted, failures = [], [], 0
     for unit in np.unique(windows.unit):
         rows = windows.unit == unit
@@ -102,18 +89,18 @@ def simulate(dataset: str) -> dict:
 
 
 def report(dataset: str, result: dict) -> None:
-    print(f"{dataset}: {result['n_val']} held-out engines, fixed service at {result['S_fixed']}")
+    print(dataset, result["n_val"], "held-out engines, fixed service at", result["S_fixed"])
     policies = {"fixed schedule": result["fixed"]}
     policies.update({model: result[model][HEADLINE_MARGIN] for model in MODELS})
     for name, row in policies.items():
+        life_used, wasted = round(100 * row["life_used"], 1), round(row["flights_wasted"], 2)
         print(
-            f"  {name:15s} life used {100 * row['life_used']:5.1f}%  "
-            f"flights wasted {row['flights_wasted']:6.2f}  failures {row['failures']}"
+            f"{name}: life used {life_used}%, flights wasted {wasted}, failures {row['failures']}"
         )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     default = paths.RESULTS_DIR / "business" / "policy_results.json"
     parser.add_argument("--output", type=Path, default=default)
     args = parser.parse_args()

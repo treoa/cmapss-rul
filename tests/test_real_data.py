@@ -1,5 +1,3 @@
-"""Checks that need the downloaded C-MAPSS files; each is skipped when its files are absent."""
-
 import json
 
 import numpy as np

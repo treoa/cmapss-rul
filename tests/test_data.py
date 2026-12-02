@@ -36,7 +36,7 @@ def test_engine_folds_are_a_partition():
 
 @pytest.fixture
 def two_engines() -> pd.DataFrame:
-    """Engine 1 has 3 cycles, engine 2 has 6; the input encodes engine and cycle."""
+    # Engine 1 has 3 cycles, engine 2 has 6; the input encodes engine and cycle.
     unit = np.array([1] * 3 + [2] * 6)
     cycle = np.concatenate([np.arange(1, 4), np.arange(1, 7)])
     rul = np.concatenate([[2, 1, 0], [5, 4, 3, 2, 1, 0]])

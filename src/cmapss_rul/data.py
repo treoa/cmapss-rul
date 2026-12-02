@@ -1,5 +1,3 @@
-"""C-MAPSS loading, preprocessing, engine-level splits and sliding windows."""
-
 import io
 import urllib.request
 import zipfile
@@ -31,7 +29,6 @@ ENGINES = {"FD001": (100, 100), "FD002": (260, 259), "FD003": (100, 100), "FD004
 
 
 def _extract_members(payload: bytes, wanted: set[str], target: Path) -> None:
-    """Pull the requested files out of a zip archive, following one level of nested zips."""
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         for name in archive.namelist():
             base = Path(name).name
@@ -42,7 +39,6 @@ def _extract_members(payload: bytes, wanted: set[str], target: Path) -> None:
 
 
 def download(target: Path, subsets: tuple[str, ...] = ("FD001", "FD002", "FD003", "FD004")) -> None:
-    """Fetch the C-MAPSS text files from NASA (GitHub mirror as fallback) and count the engines."""
     target.mkdir(parents=True, exist_ok=True)
     wanted = {f"{kind}_{s}.txt" for s in subsets for kind in ("train", "test", "RUL")}
     missing = {f for f in wanted if not (target / f).exists()}
@@ -94,15 +90,8 @@ def prepare(
     scaling: str = "regime",
     cap: int = RUL_CAP,
 ) -> Prepared:
-    """Scale the inputs and attach capped RUL labels.
-
-    All statistics (regime centres, kept sensors, minima and maxima) come from the training
-    engines in ``fit_units``; ``None`` means every training engine.
-
-    ``scaling="regime"`` clusters the operating settings with k-means and min-max scales each
-    sensor inside its cluster. ``scaling="global"`` uses one range per column over all flights
-    and adds the three operating settings as inputs.
-    """
+    # fit_units: engines whose flights set the statistics, None for all training engines.
+    # Scaling "global" uses one range per column and adds the operating settings as inputs.
     train, test = raw.train.copy(), raw.test.copy()
     reference = train if fit_units is None else train[train.unit.isin(fit_units)]
 
@@ -140,7 +129,6 @@ def prepare(
 def holdout_split(
     units: np.ndarray, fraction: float = 0.2, seed: int = 42
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Split engine ids into (fit, validation); whole engines only."""
     order = np.array(sorted(units))
     np.random.RandomState(seed).shuffle(order)
     n_val = int(round(fraction * len(order)))
@@ -148,7 +136,6 @@ def holdout_split(
 
 
 def engine_folds(units: np.ndarray, n_folds: int = 5, seed: int = 0) -> list[np.ndarray]:
-    """Partition engine ids into ``n_folds`` disjoint groups."""
     order = np.array(sorted(units))
     np.random.RandomState(seed).shuffle(order)
     return np.array_split(order, n_folds)
@@ -165,11 +152,7 @@ class Windows:
 def make_windows(
     frame: pd.DataFrame, inputs: list[str], length: int, last_only: bool = False
 ) -> Windows:
-    """Cut fixed-length windows per engine.
-
-    Engines shorter than ``length`` are padded at the front with their first row.
-    With ``last_only`` each engine contributes the single window ending at its last cycle.
-    """
+    # Engines shorter than length are padded at the front with their first row.
     xs, ys, units, ends = [], [], [], []
     for unit, group in frame.groupby("unit"):
         values = group[inputs].to_numpy()
@@ -195,11 +178,7 @@ def make_windows(
 def truncated_windows(
     frame: pd.DataFrame, inputs: list[str], length: int, shortest: int
 ) -> Windows:
-    """The windows labelled training engines would give as short test engines.
-
-    Every engine is cut after ``shortest`` to ``length - 1`` cycles and padded as in
-    :func:`make_windows`, one window per cut.
-    """
+    # Every engine is cut after shortest to length - 1 cycles and padded like a short test engine.
     parts = [
         make_windows(engine.iloc[:cut], inputs, length, last_only=True)
         for _, engine in frame.groupby("unit")

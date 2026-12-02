@@ -1,5 +1,3 @@
-"""Download the NASA C-MAPSS subsets and verify them."""
-
 import argparse
 import sys
 from pathlib import Path
@@ -10,7 +8,7 @@ from cmapss_rul import data, paths  # noqa: E402
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--target", type=Path, default=paths.data_dir())
     args = parser.parse_args()
     data.download(args.target)

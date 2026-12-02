@@ -1,9 +1,3 @@
-"""Regenerate the C headers of the Pico sketch from the shipped seed-42 checkpoints.
-
-The data and model headers for FD001 and FD004 are written next to rul_infer.h. With --check
-the same C code is also compiled with gcc, run on every test engine and compared with Python.
-"""
-
 import argparse
 import sys
 import tempfile
@@ -27,8 +21,7 @@ C_COLUMNS = ("XGBoost", "LSTM", "Transformer")
 
 
 def export(dataset: str, all_engines_dir: str | None) -> dict[str, np.ndarray]:
-    """Write the headers of one dataset and return the Python predictions on its test engines."""
-    # See checkpoints.load_xgboost for why XGBoost has to run on one thread.
+    # One thread: a second OpenMP runtime in the process can make XGBoost segfault (seen on macOS).
     with xgb.config_context(nthread=1):
         info, predictions, _ = edge_lib.export_all(
             dataset,
@@ -39,10 +32,8 @@ def export(dataset: str, all_engines_dir: str | None) -> dict[str, np.ndarray]:
             all_engines_dir=all_engines_dir,
         )
     for model in MODELS:
-        print(
-            f"{dataset} {model:12s} {info[model]['model_bytes']:>7d} bytes, "
-            f"Python test RMSE {info[model]['python_test_RMSE']:.4f}"
-        )
+        rmse = round(info[model]["python_test_RMSE"], 4)
+        print(dataset, model, info[model]["model_bytes"], "bytes, test RMSE", rmse)
     return predictions
 
 
@@ -52,14 +43,12 @@ def check_on_pc(dataset: str, predictions: dict[str, np.ndarray], all_engines_di
         raise SystemExit("gcc was not found, so the C code could not be checked")
     for column, model in enumerate(C_COLUMNS, 1):
         difference = np.abs(output[:, column] - predictions[model])
-        print(
-            f"{dataset} {model:12s} C against Python on {len(difference)} engines: "
-            f"largest difference {difference.max():.5f} cycles"
-        )
+        largest = round(float(difference.max()), 5)
+        print(dataset, model, "largest difference between C and Python", largest, "cycles")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="compare the C code with Python")
     args = parser.parse_args()
 

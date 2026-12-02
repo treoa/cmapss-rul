@@ -3,7 +3,7 @@ BASE_PYTHON ?= python3.12
 WORKERS ?= 4
 SHARDS ?= 6
 
-# One thread per fit, as in scripts/slurm/stage.sbatch. This also avoids segmentation faults
+# One thread per fit. This also avoids segmentation faults
 # where pip wheels bring several OpenMP runtimes into one process (seen on macOS).
 export OMP_NUM_THREADS := 1
 export MKL_NUM_THREADS := 1

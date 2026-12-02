@@ -1,8 +1,3 @@
-"""Write a small sample of FD001 and FD004 (the first engines of each file) to data/sample/.
-
-Lines are copied unchanged, so the sample keeps the original text format.
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -32,7 +27,7 @@ def write_sample(source: Path, target: Path, engines: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, default=paths.data_dir())
     parser.add_argument("--target", type=Path, default=paths.REPO_ROOT / "data" / "sample")
     parser.add_argument("--engines", type=int, default=3)

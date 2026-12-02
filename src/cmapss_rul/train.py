@@ -1,5 +1,3 @@
-"""Fitting routines for the networks and for XGBoost."""
-
 import copy
 from collections.abc import Callable
 
@@ -13,7 +11,6 @@ from .metrics import rmse
 
 
 def predict(net: nn.Module, x: np.ndarray, batch_size: int = 2048) -> np.ndarray:
-    """Predicted RUL in cycles, clipped to the label range."""
     net.eval()
     out = []
     with torch.no_grad():
@@ -35,12 +32,7 @@ def train_network(
     max_epochs: int = 100,
     patience: int = 15,
 ) -> tuple[nn.Module, int, list[float]]:
-    """Train with Adam and keep the weights of the epoch with the lowest stopping-set RMSE.
-
-    ``build`` is called after seeding so that the initial weights depend only on ``seed``.
-    The network learns RUL divided by the cap. The learning rate is halved after 4 epochs
-    without improvement and training ends after ``patience`` such epochs.
-    """
+    # build runs after seeding, so the initial weights depend only on the seed.
     torch.manual_seed(seed)
     np.random.seed(seed)
     net = build()
@@ -82,7 +74,6 @@ def fit_xgboost(
     max_trees: int = 3000,
     patience: int = 50,
 ) -> xgb.XGBRegressor:
-    """Boost until the stopping-set RMSE has not improved for ``patience`` trees."""
     model = xgb.XGBRegressor(
         n_estimators=max_trees,
         max_depth=params["max_depth"],

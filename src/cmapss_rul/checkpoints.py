@@ -1,5 +1,3 @@
-"""The Presentation 2 models shipped in ``results/checkpoints/presentation2``."""
-
 from collections.abc import Callable
 from pathlib import Path
 
@@ -26,7 +24,6 @@ def checkpoint_path(dataset: str, model: str, seed: int) -> Path:
 
 
 def final_params(dataset: str, model: str) -> dict:
-    """Every hyperparameter of the setting chosen in ``configs/final.yaml``."""
     return full_params(model, load_config("final")[dataset][model])
 
 
@@ -49,7 +46,6 @@ def load_xgboost(dataset: str, seed: int = 42) -> xgb.XGBRegressor:
 def load_predictor(
     dataset: str, model: str, seed: int, n_inputs: int
 ) -> Callable[[np.ndarray], np.ndarray]:
-    """Function from windows shaped (n, length, inputs) to predicted RUL in cycles."""
     if model == "XGBoost":
         booster = load_xgboost(dataset, seed)
         return lambda x: np.clip(booster.predict(basic_features(x)), 0, RUL_CAP)

@@ -1,7 +1,7 @@
 # Search spaces. Every combination is trained (full grid).
 
 # The searches reported at Presentation 2. FD001 XGBoost and LSTM come from the earlier
-# FD001 study; the others were fixed in the pre-declaration of 14 November 2026.
+# FD001 study; the others were fixed before the runs.
 presentation:
   FD001:
     XGBoost:

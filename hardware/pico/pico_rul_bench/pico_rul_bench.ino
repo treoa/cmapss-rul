@@ -1,17 +1,9 @@
-// =====================================================================================================
-//  Pico RUL benchmark  (CSCI 504 Data Mining, team T7, edge measurement extension)
-//
-//  Runs the three Presentation 2 models (XGBoost, LSTM, Transformer) on a Raspberry Pi Pico and measures
-//  the real time per prediction. The models are the trained seed-42 models, exported to C by the notebook.
-//  The input is replayed test data: the last window of 10 test engines, stored in flash.
-//
-//  HOW TO USE
-//    1. Arduino IDE, board "Raspberry Pi Pico" (Arduino-Pico core), Flash Size "2MB (no FS)".
-//    2. Set DATASET below to 1, upload, open the Serial Monitor (115200 baud). The run starts by itself.
-//    3. When "#DONE" appears: copy ALL the text into a file  pico_log_FD001.txt  next to the notebook.
-//    4. Set DATASET to 4, upload again, save the text as  pico_log_FD004.txt.
-//  The LSTM is slow on this board (several seconds per prediction). A full run takes a few minutes.
-// =====================================================================================================
+// Pico RUL benchmark: runs the XGBoost, LSTM and Transformer models on a Raspberry Pi Pico and times one
+// prediction on replayed test data (the last window of 10 test engines, stored in flash).
+// Arduino IDE, board "Raspberry Pi Pico" (Arduino-Pico core), flash size "2MB (no FS)". Set DATASET to 1,
+// upload, open the Serial Monitor at 115200 baud and wait for #DONE, then save all the text as
+// pico_log_FD001.txt. Repeat with DATASET 4 for pico_log_FD004.txt. The LSTM needs several seconds per
+// prediction, so a run takes a few minutes.
 #define DATASET 4          // 1 = FD001 (window 40, 14 sensors),  4 = FD004 (window 50, 15 sensors)
 
 #if DATASET == 1

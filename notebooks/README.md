@@ -40,7 +40,6 @@ bootstrap check and the global-scaling check.
   working directory.
 * The scripts it mentions under `code/` were the first version of the pipeline and are not part of
   this repository.
-* One absolute folder path in a stored output was replaced by `<project folder>`.
 
 ## T7_Extension_Edge_Measurement.ipynb
 

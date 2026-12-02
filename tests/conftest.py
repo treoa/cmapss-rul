@@ -46,8 +46,6 @@ def _frame(lengths: list[int], n_conditions: int, rng: np.random.Generator) -> p
 
 @pytest.fixture
 def make_subset() -> Callable[..., data.Subset]:
-    """Factory for a synthetic subset laid out like the C-MAPSS files."""
-
     def build(name: str, train: tuple[int, ...] = (40, 50, 60, 45), test: tuple[int, ...] = (30,)):
         rng = np.random.default_rng(0)
         k = data.N_REGIMES[name]

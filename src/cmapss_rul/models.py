@@ -1,12 +1,9 @@
-"""Sequence regressors. Module names match the saved checkpoints."""
-
 import torch
 from torch import nn
 
 
+# Attribute names must match the saved checkpoints.
 class LSTMRegressor(nn.Module):
-    """Stacked LSTM; RUL is read from the hidden state after the last cycle."""
-
     def __init__(self, n_inputs: int, hidden: int, dropout: float, layers: int = 2):
         super().__init__()
         between = dropout if layers > 1 else 0.0
@@ -20,8 +17,6 @@ class LSTMRegressor(nn.Module):
 
 
 class TransformerRegressor(nn.Module):
-    """Pre-norm Transformer encoder with learned positions; RUL is read from the last cycle."""
-
     def __init__(
         self,
         n_inputs: int,
