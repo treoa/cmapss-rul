@@ -1,5 +1,3 @@
-"""Draw the report figures and write its LaTeX table bodies from the result files."""
-
 import argparse
 import json
 import sys
@@ -72,8 +70,6 @@ def presentation() -> dict:
 
 
 class Writer:
-    """Save each figure as PDF for LaTeX and PNG for the repository."""
-
     def __init__(self, report: Path):
         self.figures = report / "figures"
         self.tables = report / "tables"
@@ -151,7 +147,6 @@ def column_label(keys: list[str], values: tuple) -> str:
 
 
 def search_figure(out: Writer) -> None:
-    """Every setting of both searches: hold-out RMSE on top, 5-fold CV mean below."""
     search = table("cv_search")
     cell_w, cell_h = 0.405, 0.215
     height = 3.2
@@ -273,7 +268,7 @@ def search_figure(out: Writer) -> None:
 
 def windows_figure(out: Writer) -> None:
     frame = table("extended_windows")
-    fig, axes = plt.subplots(1, 2, figsize=(COLUMN, 1.55), layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(COLUMN, 1.4), layout="constrained")
     for ax, ds in zip(axes, ("FD001", "FD004"), strict=True):
         for j, model in enumerate(MODELS):
             part = frame[(frame.dataset == ds) & (frame.model == model)].sort_values("window")
@@ -367,8 +362,7 @@ def sensitivity_figure(out: Writer) -> None:
 
 
 def training_figure(out: Writer) -> None:
-    """Validation error against boosting rounds (shipped models) and epochs (stored logs)."""
-    fig, axes = plt.subplots(1, 2, figsize=(COLUMN, 1.6), layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(COLUMN, 1.35), layout="constrained")
     styles = {"FD001": ("-", "#257de0"), "FD004": ("--", "#0e3d7e")}
     for ds, window in (("FD001", 40), ("FD004", 50)):
         raw = data.load_raw(ds, paths.data_dir())
@@ -678,7 +672,7 @@ STEPS = {
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path, default=paths.REPO_ROOT / "report")
     parser.add_argument("--only", nargs="*", choices=list(STEPS))
     args = parser.parse_args()
